@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Havacılık Tahmin Oyunu</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .quiz-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+        }
+
+        h1 { color: var(--primary); font-size: 1.5rem; margin-bottom: 1.5rem; }
+        
+        .question { font-size: 1.2rem; margin-bottom: 1.5rem; font-weight: 600; }
+
+        .options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        button {
+            padding: 12px;
+            border: 2px solid var(--secondary);
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        button:hover { background: var(--secondary); color: white; }
+
+        .score-board { margin-top: 1rem; font-size: 0.9rem; color: #666; }
+
+        #result-screen { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="quiz-container" id="quiz">
+    <div id="game-screen">
+        <h1 id="category">Havacılık Sistemleri</h1>
+        <div class="question" id="question">Soru yükleniyor...</div>
+        <div class="options" id="options">
+            </div>
+        <div class="score-board">Puan: <span id="score">0</span> | Soru: <span id="current">1</span>/5</div>
+    </div>
+
+    <div id="result-screen">
+        <h2>Oyun Bitti!</h2>
+        <p id="final-score"></p>
+        <button onclick="location.reload()">Yeniden Başla</button>
+    </div>
+</div>
+
+<script>
+    const quizData = [
+        {
+            question: "Uçağın irtifa, hız ve dikey hız bilgilerini sağlayan temel aviyonik sistem hangisidir?",
+            options: ["FMS", "Pitot-Static Sistem", "TCAS", "GPWS"],
+            correct: 1
+        },
+        {
+            question: "Hangisi uçaktaki ikincil (secondary) uçuş kumanda yüzeylerinden biridir?",
+            options: ["Aileron", "Elevator", "Rudder", "Flap"],
+            correct: 3
+        },
+        {
+            question: "Uçaklarda elektrik enerjisinin ana kaynağı genellikle hangisidir?",
+            options: ["Bataryalar", "APU", "IDG (Entegre Sürücü Jeneratörü)", "RAT"],
+            correct: 2
+        },
+        {
+            question: "İniş takımlarının açılıp kapanmasını sağlayan temel mekanik güç hangisidir?",
+            options: ["Hidrolik Sistem", "Pnömatik Sistem", "Manyetik Güç", "Halat Sistemi"],
+            correct: 0
+        },
+        {
+            question: "Kabin basınçlandırması için genellikle hangi kaynaktan hava alınır (Bleed Air)?",
+            options: ["Egzoz çıkışı", "Motor kompresörü", "Dış hava girişi", "Kargo bölümü"],
+            correct: 1
+        }
+    ];
+
+    let currentQuiz = 0;
+    let score = 0;
+
+    const questionEl = document.getElementById('question');
+    const optionsEl = document.getElementById('options');
+    const scoreEl = document.getElementById('score');
+    const currentEl = document.getElementById('current');
+    const gameScreen = document.getElementById('game-screen');
+    const resultScreen = document.getElementById('result-screen');
+    const finalScoreEl = document.getElementById('final-score');
+
+    loadQuiz();
+
+    function loadQuiz() {
+        const currentData = quizData[currentQuiz];
+        questionEl.innerText = currentData.question;
+        optionsEl.innerHTML = "";
+        currentEl.innerText = currentQuiz + 1;
+
+        currentData.options.forEach((option, index) => {
+            const btn = document.createElement('button');
+            btn.innerText = option;
+            btn.onclick = () => selectAnswer(index);
+            optionsEl.appendChild(btn);
+        });
+    }
+
+    function selectAnswer(index) {
+        if (index === quizData[currentQuiz].correct) {
+            score += 20;
+            alert("Doğru!");
+        } else {
+            alert("Yanlış! Doğru cevap: " + quizData[currentQuiz].options[quizData[currentQuiz].correct]);
+        }
+
+        currentQuiz++;
+        scoreEl.innerText = score;
+
+        if (currentQuiz < quizData.length) {
+            loadQuiz();
+        } else {
+            showResult();
+        }
+    }
+
+    function showResult() {
+        gameScreen.style.display = 'none';
+        resultScreen.style.display = 'block';
+        finalScoreEl.innerText = `Toplam 100 üzerinden ${score} puan aldın.`;
+    }
+</script>
+
+</body>
+</html>
